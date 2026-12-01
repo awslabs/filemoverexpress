@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ElementRef } from '@angular/core';
 import { TransferProfileFormComponent } from './transfer-profile-form.component';
 import { AppState } from '@app/state';
 import { MatExpansionModule } from '@angular/material/expansion';
@@ -152,6 +153,29 @@ describe('TransferProfileFormComponent', () => {
 
         it('returns the message unchanged when there is no extended hint', () => {
             expect(component.getOriginalHint('Just the base hint.')).toBe('Just the base hint.');
+        });
+    });
+
+    describe('bucket hint escaping (sink)', () => {
+        it('escapes a pasted value instead of injecting markup into the hint', () => {
+            // ClipboardEvent is not defined in the headless test env; the component's
+            // `event instanceof ClipboardEvent` needs it to exist, so stub it here.
+            const g = globalThis as { ClipboardEvent?: unknown };
+            const original = g.ClipboardEvent;
+            class StubClipboardEvent extends Event {}
+            g.ClipboardEvent = StubClipboardEvent;
+            try {
+                const el = document.createElement('div');
+                el.innerHTML = 'Base hint.';
+                (component as unknown as { bucketHint: ElementRef }).bucketHint = new ElementRef(el);
+
+                component.setBucketValueAndHint('s3://bucket/<img src=x onerror=alert(1)>', new StubClipboardEvent('paste'));
+
+                expect(el.querySelector('img')).toBeNull();
+                expect(el.innerHTML).toContain('&lt;img');
+            } finally {
+                g.ClipboardEvent = original;
+            }
         });
     });
 
