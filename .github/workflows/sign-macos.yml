@@ -4,7 +4,7 @@
 # Notarization + stapling is handled SEPARATELY by notarize-macos.yml (it is slow and
 # flaky and must be independently retryable). This workflow stops at "signed .dmg".
 #
-# Flow (per CD Signer API guide, https://docs.hub.amazon.dev/cd-signer/api-guide/getting-started/):
+# Flow (per the signing API guide):
 #   1. download the unsigned .app artifact
 #   2. assume the macOS signing OIDC role (SigV4 creds for the CD Signer API)
 #   3. gtar double-wrap the .app into package.tar.gz and upload to pre-signed/
@@ -17,14 +17,14 @@
 # dylibs (if any) are auto-detected by CD Signer.
 #
 # Required GitHub Secrets (set on the `signing` environment):
-#   AWS_MACOS_SIGNING_ROLE_ARN   - OIDC role assumed by this job (signer-builder-tools:* + iam:PassRole)
-#   CD_SIGNER_BUCKET_ACCESS_ROLE - ARN of CDSignerAccessRole (s3ArtifactLocations.bucketAccessRole)
-#   APPLE_TEAM_ID                - Apple Team ID (94KV3E626L)
+#   AWS_MACOS_SIGNING_ROLE_ARN   - ARN of the OIDC role this job assumes
+#   CD_SIGNER_BUCKET_ACCESS_ROLE - ARN of the signing bucket-access role
+#   APPLE_TEAM_ID                - Apple Team ID
 # Required GitHub Variables:
-#   CD_SIGNER_REGION       - us-west-2
-#   CD_SIGNER_API_BASE_URL - https://api.signer.builder-tools.aws.dev
-#   MACOS_SIGNING_BUCKET   - the CDSignerStack signing bucket name (cdsigner-<acct>-<region>)
-#   MACOS_BUNDLE_ID        - com.amazon.filemoverexpress (must match the app's CFBundleIdentifier)
+#   CD_SIGNER_REGION       - AWS region of the signing API
+#   CD_SIGNER_API_BASE_URL - base URL of the signing API
+#   MACOS_SIGNING_BUCKET   - the signing bucket name
+#   MACOS_BUNDLE_ID        - the app's CFBundleIdentifier
 
 name: Sign macOS Distribution
 
@@ -57,10 +57,10 @@ on:
       # Declared explicitly (instead of `secrets: inherit` in the caller) so this
       # workflow only ever receives the secrets it actually uses.
       AWS_MACOS_SIGNING_ROLE_ARN:
-        description: 'OIDC role assumed for the CD Signer API (signer-builder-tools:* + iam:PassRole)'
+        description: 'ARN of the OIDC role this job assumes for the signing API'
         required: true
       CD_SIGNER_BUCKET_ACCESS_ROLE:
-        description: 'ARN of CDSignerAccessRole (s3ArtifactLocations.bucketAccessRole)'
+        description: 'ARN of the signing bucket-access role'
         required: true
       APPLE_TEAM_ID:
         description: 'Apple Team ID'

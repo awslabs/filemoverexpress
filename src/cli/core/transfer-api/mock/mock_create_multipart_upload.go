@@ -7,7 +7,7 @@ import (
 )
 
 func CreateMultipartUploadSuccessful() *s3.CreateMultipartUploadOutput {
-	sseKmsKeyId := "arn:aws:kms:us-west-2:123456789123:key/0fe1a834-5736-11ee-8b64-acde48001122"
+	sseKmsKeyId := "arn:aws:kms:us-west-2:123456789012:key/0fe1a834-5736-11ee-8b64-acde48001122"
 	bucket := "my-bucket"
 	key := "1mb_file.txt"
 	uploadId := "IIMkGHoXCaPZPeb3Vc.iKdtVR6Ou4JosiWl_PhY.4qms.7Dp83gX.bbg0yEvWbvvVBRcHbGduXqlB4qf0hlasqxDUiml." +

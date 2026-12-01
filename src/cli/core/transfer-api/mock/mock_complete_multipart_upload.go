@@ -8,7 +8,7 @@ import (
 
 func CompleteMultipartUploadSuccessful() *s3.CompleteMultipartUploadOutput {
 	versionId := "4PPmkB8eJAJBKEd9Ec_FxfsgPfAOhaBc"
-	sseKmsKeyId := "arn:aws:kms:us-west-2:123456789123:key/0fe1a834-5736-11ee-8b64-acde48001122"
+	sseKmsKeyId := "arn:aws:kms:us-west-2:123456789012:key/0fe1a834-5736-11ee-8b64-acde48001122"
 	location := "https://my-bucket.s3.us-west-2.amazonaws.com/1mb_file.txt"
 	bucket := "my-bucket"
 	key := "1mb_file.txt"
