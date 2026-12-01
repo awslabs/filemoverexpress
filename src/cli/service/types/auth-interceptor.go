@@ -2,6 +2,7 @@ package types
 
 import (
 	"context"
+	"crypto/subtle"
 	"errors"
 
 	"connectrpc.com/connect"
@@ -85,7 +86,7 @@ func (i *AuthInterceptor) isAllowed(header string, procedure string, remoteAddr 
 		return nil
 	}
 
-	if header != i.config.PreSharedKey {
+	if subtle.ConstantTimeCompare([]byte(header), []byte(i.config.PreSharedKey)) != 1 {
 		events.Events.Warn(
 			"Connection attempt for %s failed due to missing or invalid credentials from %s",
 			procedure,
