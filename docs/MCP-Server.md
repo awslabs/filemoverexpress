@@ -129,13 +129,30 @@ fme-mcp --transport stdio
 
 ### Streamable HTTP
 
-For network-accessible deployments or browser-based MCP clients:
+To reach the MCP server from another machine or a container:
 
 ```bash
 fme-mcp --transport streamable-http --http-port 8080
 ```
 
-By default, streamable HTTP binds to all interfaces (`0.0.0.0`). In production, place it behind a reverse proxy or firewall — do not expose it directly to the internet without authentication.
+By default the streamable-http transport binds to loopback (`127.0.0.1`), which
+needs no TLS or key. To reach it from another machine or a container, bind a
+non-loopback address - but, mirroring the daemon's remote mode, a non-loopback
+bind fails to start unless you provide BOTH a TLS certificate and key and a
+pre-shared key:
+
+```bash
+export FME_MCP_PRESHARED_KEY="a-strong-secret"
+fme-mcp --transport streamable-http --http-address 0.0.0.0 --http-port 8080 \
+  --tls-cert /path/to/cert.pem --tls-key /path/to/key.pem
+```
+
+The pre-shared key is read from the `FME_MCP_PRESHARED_KEY` environment variable
+(kept out of the command line so it does not leak via the process list). Clients
+must send it in the `x-fme-key` header; requests without a matching key are
+rejected with `401`. TLS encrypts the channel; the key authenticates the caller,
+so both are required before the privileged tool surface (browse S3, start and
+cancel transfers) is reachable off-host.
 
 ## Remote Daemon Connections
 
