@@ -17,6 +17,7 @@ Adds support for the industry-standard ASC Media Hash List (ASC MHL) format: Fil
 
 * **Objects verified against an ASC MHL are tagged with the verified hash even when the in-app checksum is off.** Previously an upload with checksums off wrote no hash to the S3 object. Now, when a file matches its ASC MHL entry, the verified hash and its algorithm are written to the object's metadata. The hash is only ever written after the file's bytes are re-read and matched against the manifest; a manifest value is never trusted onto an object unverified.
 * **OS metadata files are kept out of ASC MHL warnings and S3.** `.DS_Store`, AppleDouble `._*` resource forks, and `Thumbs.db` are no longer flagged as unlisted against a supplied manifest (matching the ASC reference tool), and the metadata filter now excludes them from uploads even in subfolders and when overwrite is on.
+* **Managing a transfer profile now lives in one place.** The S3 panel's overflow menu no longer duplicates "Edit Transfer Profile" and "New Transfer Profile". Add, edit, and delete a transfer profile from the cloud-icon dropdown at the top of the S3 panel, matching how daemons are managed from the dropdown on the local side.
 
 ### Fixed
 

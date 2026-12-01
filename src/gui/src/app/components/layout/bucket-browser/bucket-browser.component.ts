@@ -1023,45 +1023,7 @@ export class BucketBrowserComponent implements OnDestroy {
                 ]),
                 action: this.clearS3StartingPrefix(),
             },
-            {
-                label: 'Edit Transfer Profile',
-                icon: 'settings',
-                iconColor: 'inherit',
-                sectionHeader: 'Configuration',
-                triggers: new Map<FileBrowserContextMenuTrigger, FileBrowserContextMenuTriggerCondition | null>([
-                    ['emptySpace', this.hasSelectedTransferProfile()],
-                ]),
-                action: this.editRemoteConfiguration(),
-            },
-            {
-                label: 'New Transfer Profile',
-                icon: 'add',
-                iconColor: 'inherit',
-                sectionHeader: 'Configuration',
-                triggers: new Map<FileBrowserContextMenuTrigger, FileBrowserContextMenuTriggerCondition | null>([
-                    ['emptySpace', null],
-                ]),
-                action: this.newRemoteConfiguration(),
-            },
         ];
-    }
-
-    private hasSelectedTransferProfile(): FileBrowserContextMenuTriggerCondition {
-        return () => !!this.selectedTransferProfile;
-    }
-
-    private editRemoteConfiguration(): FileBrowserContextMenuClickHandler {
-        return () => {
-            if (this.selectedTransferProfile) {
-                this.transferProfileService.edit(this.selectedTransferProfile);
-            }
-        };
-    }
-
-    private newRemoteConfiguration(): FileBrowserContextMenuClickHandler {
-        return () => {
-            this.transferProfileService.add();
-        };
     }
 
     private createChildS3Prefix(): FileBrowserContextMenuClickHandler {
