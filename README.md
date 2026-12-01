@@ -93,8 +93,13 @@ Launch File Mover Express and add a Remote Configuration pointing to your S3 buc
 - [Using the CLI](docs/Using-the-CLI.md) — Command-line usage and scripting
 - [MCP Server](docs/MCP-Server.md) — AI assistant integration (Claude Desktop, Kiro, Cursor)
 - [Best Practices](docs/Best-Practices.md) — Performance optimization and security
+- [Cost](docs/Cost.md) — Estimated AWS charges and a sample cost table
 - [Troubleshooting](docs/Troubleshooting.md) — Common issues and solutions
 - [Development](docs/Development.md) — Building from source, architecture, and contributing
+
+## Cost
+
+File Mover Express itself is free and open source. You pay only for the AWS resources it uses — primarily Amazon S3 storage, requests, and data transfer out, plus Amazon EC2 if you run the daemon on an instance. As an illustration, storing 10 TB in S3 Standard and downloading 1 TB per month is roughly $320/month on list pricing. See [Cost](docs/Cost.md) for the assumptions and a sample cost table, and the [AWS Pricing Calculator](https://calculator.aws/) to model your own workload.
 
 ## Security
 
@@ -114,3 +119,4 @@ This project is licensed under the Apache License 2.0 - see the [LICENSE](LICENS
 
 - **Bug Reports**: [GitHub Issues](https://github.com/awslabs/filemoverexpress/issues)
 - **Feature Requests**: [GitHub Issues](https://github.com/awslabs/filemoverexpress/issues)
+- **Feedback**: Email [fme-feedback@amazon.com](mailto:fme-feedback@amazon.com)
