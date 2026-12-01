@@ -13,7 +13,7 @@ func HeadObjectSuccessful() *s3.HeadObjectOutput {
 	contentType := "binary/octet-stream"
 	eTag := "dbfccf4fa6adbb518de3295d2bc932ab"
 	lastModified, _ := time.Parse(time.RFC3339, UnitTestLastModifiedForPrefix)
-	sseKmsKeyId := "arn:aws:kms:us-west-2:123456789123:key/0fe1a834-5736-11ee-8b64-acde48001122"
+	sseKmsKeyId := "arn:aws:kms:us-west-2:123456789012:key/0fe1a834-5736-11ee-8b64-acde48001122"
 	versionId := "uXfEJEYyZr5.SYGIOto77b0jYGFCb31_"
 	metadata := make(map[string]string)
 	metadata["md5-hex"] = "d8d4c2d1c8e4b04d96bca23175d071c5"

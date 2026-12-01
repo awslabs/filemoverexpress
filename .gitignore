@@ -34,6 +34,12 @@ build
 # Misc OS Garbage
 .DS_Store
 ._*
+Thumbs.db
+desktop.ini
+
+# Secrets and environment files
+.env
+.env.*
 
 # Compiled protobuf files
 *.pb.go

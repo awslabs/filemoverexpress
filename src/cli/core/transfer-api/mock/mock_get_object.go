@@ -15,7 +15,7 @@ func GetObjectSuccessful() *s3.GetObjectOutput {
 	contentType := "binary/octet-stream"
 	eTag := "6737d92728f74afb23d284b307bf49bc-1"
 	lastModified, _ := time.Parse(time.RFC3339, "2023-09-12T05:10:07Z")
-	sseKmsKeyId := "arn:aws:kms:us-west-2:123456789123:key/0fe1a834-5736-11ee-8b64-acde48001122"
+	sseKmsKeyId := "arn:aws:kms:us-west-2:123456789012:key/0fe1a834-5736-11ee-8b64-acde48001122"
 	versionId := "4PPmkB8eJAJBKEd9Ec_FxfsgPfAOhaBc"
 	metadata := make(map[string]string)
 	bodyValue := "Body of Test Object"
