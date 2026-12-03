@@ -8,7 +8,7 @@ ENV GOBIN="/usr/local/bin"
 ENV GOPROXY="direct"
 
 # Install required packages
-RUN apk add nodejs npm go make python3 git
+RUN apk add --no-cache nodejs npm go make python3 git
 # Pin the Go build tools to exact versions so a changed upstream does not flow straight in.
 RUN go install github.com/bufbuild/buf/cmd/buf@v1.75.0
 RUN go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.12

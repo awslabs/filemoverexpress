@@ -25,7 +25,7 @@ import {
 import { HintPopoverService } from '@services/hint-popover/hint-popover.service';
 import { formErrorMessages } from '@app/constants/common.constants';
 import { ObjectSortPipe } from '@app/pipes/object-sort.pipe';
-import { isPackagedApp } from '@app/utils/utils';
+import { isPackagedApp, escapeHtml } from '@app/utils/utils';
 import { MetadataEvent } from '@events/core';
 import { FmeClientService } from '@services/fme-client/fme-client.service';
 import { RegionsService } from '@services/regions/regions.service';
@@ -349,9 +349,10 @@ export class TransferProfileFormComponent implements OnInit, OnDestroy, AfterVie
                 if (this.tutorialMode()) {
                     hintMessage += '<br> ';
                 }
+                const safeValue = escapeHtml(fieldValue);
                 hintMessage += event instanceof ClipboardEvent
-                    ? `Pasted <code>${fieldValue}</code>.`
-                    : `Removed <code>s3://</code> from <code>${fieldValue}</code>.`;
+                    ? `Pasted <code>${safeValue}</code>.`
+                    : `Removed <code>s3://</code> from <code>${safeValue}</code>.`;
 
                 this.transferProfileForm.controls['bucket'].setValue(match['bucket']);
                 (this.bucketHint.nativeElement as Element).innerHTML = hintMessage + '</span>';
