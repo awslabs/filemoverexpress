@@ -142,7 +142,7 @@ bind fails to start unless you provide BOTH a TLS certificate and key and a
 pre-shared key:
 
 ```bash
-export FME_MCP_PRESHARED_KEY="a-strong-secret"
+export FME_MCP_PRESHARED_KEY="$(openssl rand -hex 24)"   # at least 32 characters
 fme-mcp --transport streamable-http --http-address 0.0.0.0 --http-port 8080 \
   --tls-cert /path/to/cert.pem --tls-key /path/to/key.pem
 ```
