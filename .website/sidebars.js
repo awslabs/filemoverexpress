@@ -12,6 +12,7 @@
 const sidebars = {
   docs: [
     {type: 'doc', id: 'Home', label: 'Overview'},
+    {type: 'doc', id: 'Architecture', label: 'Architecture'},
     {
       type: 'category',
       label: 'Getting Started',

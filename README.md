@@ -88,6 +88,7 @@ Launch File Mover Express and add a Remote Configuration pointing to your S3 buc
 ## Documentation
 
 - [Getting Started](docs/Getting-Started.md) — Quick start guide and basic usage
+- [Architecture](docs/Architecture.md) — Reference architecture, how it works, and the AWS services used
 - [Configuration](docs/Configuration.md) — Setup and configuration options
 - [Using the GUI](docs/Using-the-GUI.md) — Graphical interface guide
 - [Using the CLI](docs/Using-the-CLI.md) — Command-line usage and scripting

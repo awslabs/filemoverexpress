@@ -5,6 +5,7 @@ File Mover Express for AWS is a solution designed to accelerate media asset tran
 ## Quick Links
 
 - [Getting Started](Getting-Started)
+- [Architecture](Architecture)
 - [Installation](Installation)
 - [Headless Linux Installation](Headless-Linux-Installation)
 - [Configuration](Configuration)
