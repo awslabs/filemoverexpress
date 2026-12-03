@@ -44,6 +44,10 @@ own:
 - Match the S3 storage class to your retention pattern: S3 Standard for active
   media, and S3 Glacier Instant Retrieval, Flexible Retrieval, or Deep Archive
   for archival. Storage, retrieval, and request pricing differ by class.
+- S3 Glacier classes have a minimum storage duration (for example 90 days for
+  Flexible Retrieval, 180 days for Deep Archive); deleting or overwriting an
+  object earlier still bills the remaining days as an early-delete charge, so
+  avoid Glacier classes for short-lived media.
 - Use an [S3 Lifecycle](https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html)
   rule to transition or expire old objects automatically.
 - Inbound transfer to Amazon S3 is free; most of the cost is storage, plus egress

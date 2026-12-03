@@ -14,6 +14,7 @@ File Mover Express for AWS is a solution designed to accelerate media asset tran
 - [Notifications](Notifications)
 - [MCP Server (AI Assistant Integration)](MCP-Server)
 - [Best Practices](Best-Practices)
+- [Cost](Cost)
 - [Troubleshooting](Troubleshooting)
 - [Contributing](Contributing)
 - [Security](Security)
@@ -58,7 +59,7 @@ You can interact with File Mover Express using either:
 
 ## Pricing
 
-File Mover Express is provided at no additional cost. Amazon S3 standard rates for data transfers and storage apply. For pricing information, see the [Amazon S3 pricing page](https://aws.amazon.com/s3/pricing/).
+File Mover Express is provided at no additional cost. You pay only for the AWS resources it uses, primarily Amazon S3 storage, requests, and data transfer out. See [Cost](Cost) for assumptions and a sample cost table, and the [Amazon S3 pricing page](https://aws.amazon.com/s3/pricing/) for current rates.
 
 ## Support
 
