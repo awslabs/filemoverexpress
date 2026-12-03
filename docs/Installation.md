@@ -140,6 +140,25 @@ rm -rf ~/.filemoverexpress
 Remove-Item -Recurse -Force "$env:USERPROFILE\.filemoverexpress"
 ```
 
+**4. Remove AWS resources** (optional):
+
+File Mover Express does not create any AWS infrastructure of its own - it uses an
+S3 bucket and AWS credentials that you supply. If you created any of the following
+specifically for File Mover Express and no longer need them, remove them from the
+AWS Management Console or CLI:
+
+- **The S3 bucket and its objects.** Caution: deleting a bucket permanently
+  deletes its data, including objects in S3 Glacier storage classes. Empty the
+  bucket first, then delete it (if versioning is enabled, emptying also means
+  removing noncurrent versions and delete markers, or the delete fails).
+- **The IAM user or role** (and any access keys) you created for the daemon.
+- **The IAM OIDC identity provider** and associated role, if you set up OIDC
+  federation.
+
+See the [Amazon S3](https://docs.aws.amazon.com/AmazonS3/latest/userguide/delete-bucket.html)
+and [IAM](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_users_manage.html)
+user guides for exact steps.
+
 ---
 
 ## Next Steps

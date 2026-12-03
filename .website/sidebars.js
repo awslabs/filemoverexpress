@@ -51,6 +51,7 @@ const sidebars = {
       label: 'Operations',
       items: [
         {type: 'doc', id: 'Best-Practices', label: 'Best Practices'},
+        {type: 'doc', id: 'Cost', label: 'Cost'},
         {type: 'doc', id: 'Security', label: 'Security'},
         {type: 'doc', id: 'Troubleshooting', label: 'Troubleshooting'},
       ],
