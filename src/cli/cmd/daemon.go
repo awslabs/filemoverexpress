@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"context"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -17,6 +18,7 @@ import (
 	transferapi "github.com/awslabs/filemoverexpress/core/transfer-api"
 	"github.com/awslabs/filemoverexpress/core/transferstats"
 	hotFolder "github.com/awslabs/filemoverexpress/core/upload/hot_folder"
+	"github.com/awslabs/filemoverexpress/core/versioncheck"
 	"github.com/awslabs/filemoverexpress/events"
 	"github.com/awslabs/filemoverexpress/globals"
 	"github.com/awslabs/filemoverexpress/logger"
@@ -76,6 +78,7 @@ func runDaemon(cmd *cobra.Command, _ []string) {
 	transferstats.Initialize()
 	hotFolder.Init()
 	initOIDCProvider()
+	versioncheck.Start(context.Background())
 
 	addressFlagUsed := cmd.Flags().Lookup("address").Changed
 	portsFlagUsed := cmd.Flags().Lookup("ports").Changed
