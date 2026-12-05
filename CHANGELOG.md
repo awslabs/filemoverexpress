@@ -1,6 +1,12 @@
 
 # File Mover Express Releases
 
+## Unreleased
+
+### Added
+
+* **Update notifications**: the daemon now checks for a newer File Mover Express release shortly after it starts and once a day after that, and when a newer version is published it surfaces the in-app update prompt (a notification, a log entry, and the update icon in the toolbar) with the new version number and its release notes. The check is a single read-only request to the public GitHub releases API; it sends no account or usage data, and if it fails for any reason the failure is logged quietly and never interrupts a transfer. Development builds do not check. Set the `FME_DISABLE_UPDATE_CHECK` environment variable to any non-empty value to turn the check off.
+
 ## 1.2.0
 
 Adds support for the industry-standard ASC Media Hash List (ASC MHL) format: File Mover Express verifies your media against the manifest created at offload and surfaces the result throughout the app.
