@@ -38,21 +38,36 @@ const (
 	maxResponseBytes = 1 << 20 // 1 MiB cap on the GitHub response body.
 )
 
-// ReleaseFetcher returns the latest published release's tag and its notes
-// (one entry per non-empty line). Implementations must not block longer than
-// their own timeout.
-type ReleaseFetcher interface {
-	LatestRelease(ctx context.Context) (tag string, notes []string, err error)
-}
+type (
+	// ReleaseFetcher returns the latest published release's tag and its notes
+	// (one entry per non-empty line). Implementations must not block longer than
+	// their own timeout.
+	ReleaseFetcher interface {
+		LatestRelease(ctx context.Context) (tag string, notes []string, err error)
+	}
 
-// Checker periodically asks a ReleaseFetcher for the latest release and emits a
-// NewVersionAvailableEvent when it is newer than the running version.
-type Checker struct {
-	fetcher        ReleaseFetcher
-	currentVersion string
-	interval       time.Duration
-	initialDelay   time.Duration
-}
+	// Checker periodically asks a ReleaseFetcher for the latest release and emits a
+	// NewVersionAvailableEvent when it is newer than the running version.
+	Checker struct {
+		fetcher        ReleaseFetcher
+		currentVersion string
+		interval       time.Duration
+		initialDelay   time.Duration
+	}
+
+	// gitHubFetcher reads the latest non-draft, non-prerelease release from the
+	// public GitHub releases API.
+	gitHubFetcher struct {
+		client *http.Client
+		url    string
+	}
+
+	// githubRelease is the subset of the GitHub release JSON this package reads.
+	githubRelease struct {
+		TagName string `json:"tag_name"`
+		Body    string `json:"body"`
+	}
+)
 
 // NewChecker builds a Checker for the given running version using the default
 // GitHub-backed fetcher and the default poll interval.
@@ -138,23 +153,11 @@ func Start(ctx context.Context) {
 	NewChecker(globals.GetInstance().GetVersion()).Start(ctx)
 }
 
-// gitHubFetcher reads the latest non-draft, non-prerelease release from the
-// public GitHub releases API.
-type gitHubFetcher struct {
-	client *http.Client
-	url    string
-}
-
 func newGitHubFetcher() *gitHubFetcher {
 	return &gitHubFetcher{
 		client: &http.Client{Timeout: httpTimeout},
 		url:    latestReleaseURL,
 	}
-}
-
-type githubRelease struct {
-	TagName string `json:"tag_name"`
-	Body    string `json:"body"`
 }
 
 func (g *gitHubFetcher) LatestRelease(ctx context.Context) (string, []string, error) {
