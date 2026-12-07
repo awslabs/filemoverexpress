@@ -306,6 +306,22 @@ This command:
 - Verifies File Mover Express can connect to Amazon S3
 - Lists objects in the specified bucket
 
+## Update Checks
+
+The daemon checks for a newer File Mover Express release shortly after it starts and once a day after that. When a newer version is available, the app shows an update notification with the new version and its release notes. The check is a single read-only HTTPS request to the public GitHub releases API (`https://api.github.com/repos/awslabs/filemoverexpress/releases/latest`). It sends no credentials and no account or usage data, and a failed check is ignored without affecting transfers. Development builds do not check.
+
+To disable the check (for example on an air-gapped or locked-down network), set the `FME_DISABLE_UPDATE_CHECK` environment variable to any non-empty value before starting the daemon:
+
+```bash
+# macOS/Linux
+export FME_DISABLE_UPDATE_CHECK=1
+```
+
+```powershell
+# Windows
+$env:FME_DISABLE_UPDATE_CHECK="1"
+```
+
 ## Configuration File Location
 
 The configuration file is located at:

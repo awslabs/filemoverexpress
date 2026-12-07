@@ -13,6 +13,7 @@ package versioncheck
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -86,11 +87,11 @@ func NewChecker(currentVersion string) *Checker {
 // loop runs until ctx is cancelled.
 func (c *Checker) Start(ctx context.Context) bool {
 	if os.Getenv(disableEnvVar) != "" {
-		logger.Debug("Update check disabled via %s", disableEnvVar)
+		logger.Debug(strUpdateCheckDisabled, disableEnvVar)
 		return false
 	}
 	if strings.Contains(c.currentVersion, devVersionMarker) || c.currentVersion == "" {
-		logger.Debug("Update check skipped for development build %q", c.currentVersion)
+		logger.Debug(strUpdateCheckDevBuild, c.currentVersion)
 		return false
 	}
 
@@ -119,27 +120,27 @@ func (c *Checker) run(ctx context.Context) {
 func (c *Checker) checkOnce(ctx context.Context) {
 	tag, notes, err := c.fetcher.LatestRelease(ctx)
 	if err != nil {
-		logger.Debug("Update check failed: %s", err)
+		logger.Debug(strUpdateCheckFailed, err)
 		return
 	}
 
 	latest, ok := parseSemver(tag)
 	if !ok {
-		logger.Debug("Update check: unparseable latest tag %q", tag)
+		logger.Debug(strUpdateCheckUnparseableLatest, tag)
 		return
 	}
 	current, ok := parseSemver(c.currentVersion)
 	if !ok {
-		logger.Debug("Update check: unparseable current version %q", c.currentVersion)
+		logger.Debug(strUpdateCheckUnparseableNow, c.currentVersion)
 		return
 	}
 
 	if latest.compare(current) <= 0 {
-		logger.Debug("Update check: running %q is current (latest %q)", c.currentVersion, tag)
+		logger.Debug(strUpdateCheckCurrent, c.currentVersion, tag)
 		return
 	}
 
-	logger.Info("A newer version is available: %s (running %s)", tag, c.currentVersion)
+	logger.Info(strNewVersionAvailable, tag, c.currentVersion)
 	events.Events.Send(&eventtypes.NewVersionAvailableEvent{
 		NewVersion:     strings.TrimPrefix(tag, "v"),
 		CurrentVersion: c.currentVersion,
@@ -175,7 +176,7 @@ func (g *gitHubFetcher) LatestRelease(ctx context.Context) (string, []string, er
 	defer func() { _ = resp.Body.Close() }()
 
 	if resp.StatusCode != http.StatusOK {
-		return "", nil, fmt.Errorf("github releases API returned status %d", resp.StatusCode)
+		return "", nil, fmt.Errorf(strGitHubStatusError, resp.StatusCode)
 	}
 
 	body, err := io.ReadAll(io.LimitReader(resp.Body, maxResponseBytes))
@@ -188,7 +189,7 @@ func (g *gitHubFetcher) LatestRelease(ctx context.Context) (string, []string, er
 		return "", nil, err
 	}
 	if strings.TrimSpace(rel.TagName) == "" {
-		return "", nil, fmt.Errorf("github releases API returned an empty tag")
+		return "", nil, errors.New(strGitHubEmptyTag)
 	}
 
 	return rel.TagName, releaseNotesFromBody(rel.Body), nil

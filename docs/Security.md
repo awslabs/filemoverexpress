@@ -79,6 +79,7 @@ chmod 700 ~/.filemoverexpress/
 
 **Firewall Configuration:**
 - Allow outbound HTTPS (443) to AWS S3 endpoints
+- Allow outbound HTTPS (443) to `api.github.com`, used by the daemon's update check (a single read-only request to the public GitHub releases API; no credentials or usage data are sent). On air-gapped or locked-down networks, set the `FME_DISABLE_UPDATE_CHECK` environment variable to turn it off (see [Configuration](Configuration))
 - Allow daemon ports only from trusted sources
 - Block unnecessary inbound connections
 - Monitor network traffic for anomalies
