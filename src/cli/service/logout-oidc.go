@@ -17,6 +17,10 @@ func (*FileMoverServer) LogoutOIDC(
 	}
 
 	profileName := req.Msg.TransferProfile
+	if _, err := getOIDCTransferProfile(profileName); err != nil {
+		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+	}
+
 	if err := oidcProvider.Logout(profileName); err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}

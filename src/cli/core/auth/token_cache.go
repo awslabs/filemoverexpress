@@ -6,6 +6,9 @@ import (
 	"os"
 	"path/filepath"
 	"time"
+
+	"github.com/awslabs/filemoverexpress/core/auth/profilename"
+	fmeErrors "github.com/awslabs/filemoverexpress/fme-errors"
 )
 
 type (
@@ -30,6 +33,11 @@ func NewTokenCache(dir string) *TokenCache {
 
 // Save encrypts and persists the given tokens for the named profile.
 func (c *TokenCache) Save(profileName string, tokens CachedTokens) error {
+	path, err := c.filePath(profileName)
+	if err != nil {
+		return err
+	}
+
 	if err := os.MkdirAll(c.dir, dirPermissions); err != nil {
 		return fmt.Errorf("create token cache directory: %w", err)
 	}
@@ -44,7 +52,6 @@ func (c *TokenCache) Save(profileName string, tokens CachedTokens) error {
 		return fmt.Errorf("encrypt tokens: %w", err)
 	}
 
-	path := c.filePath(profileName)
 	if err := os.WriteFile(path, encrypted, filePermissions); err != nil {
 		return fmt.Errorf("write token cache file: %w", err)
 	}
@@ -54,7 +61,10 @@ func (c *TokenCache) Save(profileName string, tokens CachedTokens) error {
 
 // Load reads and decrypts the cached tokens for the named profile.
 func (c *TokenCache) Load(profileName string) (*CachedTokens, error) {
-	path := c.filePath(profileName)
+	path, err := c.filePath(profileName)
+	if err != nil {
+		return nil, err
+	}
 
 	encrypted, err := os.ReadFile(path)
 	if err != nil {
@@ -82,14 +92,28 @@ func (c *TokenCache) Load(profileName string) (*CachedTokens, error) {
 
 // Delete removes the cached tokens for the named profile.
 func (c *TokenCache) Delete(profileName string) error {
-	path := c.filePath(profileName)
-	err := os.Remove(path)
-	if err != nil && !os.IsNotExist(err) {
+	path, err := c.filePath(profileName)
+	if err != nil {
+		return err
+	}
+
+	if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
 		return fmt.Errorf("delete token cache: %w", err)
 	}
 	return nil
 }
 
-func (c *TokenCache) filePath(profileName string) string {
-	return filepath.Join(c.dir, profileName+".enc")
+// filePath validates the profile name and returns the cache file path, verifying that the
+// result is contained in the cache directory.
+func (c *TokenCache) filePath(profileName string) (string, error) {
+	if err := profilename.Validate(profileName); err != nil {
+		return "", err
+	}
+
+	path := filepath.Join(c.dir, profileName+".enc")
+	rel, err := filepath.Rel(c.dir, path)
+	if err != nil || rel != filepath.Base(path) {
+		return "", fmt.Errorf("%w %q", fmeErrors.ErrInvalidProfileName, profileName)
+	}
+	return path, nil
 }
