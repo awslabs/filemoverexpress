@@ -695,7 +695,10 @@ func (p *OIDCProvider) persistIfEnabled(profileName string, session *OIDCSession
 		TokenExpiry:  session.oauth2Token.Expiry,
 		Identity:     session.Identity,
 	}
-	_ = p.tokenCache.Save(profileName, tokens)
+	if err := p.tokenCache.Save(profileName, tokens); err != nil {
+		slog.Warn("failed to persist OIDC session",
+			slog.String("profileName", profileName), slog.Any("error", err))
+	}
 }
 
 func (p *OIDCProvider) setSessionError(profileName string, session *OIDCSession, errMsg string) {

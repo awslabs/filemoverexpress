@@ -9,6 +9,8 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+
+	fmeErrors "github.com/awslabs/filemoverexpress/fme-errors"
 )
 
 func TestTokenCache_SaveAndLoad_RoundTrip(t *testing.T) {
@@ -208,4 +210,73 @@ func TestTokenCache_CreatesDirectoryIfMissing(t *testing.T) {
 	loaded, err := cache.Load("auto-dir-profile")
 	require.NoError(t, err)
 	assert.Equal(t, "token", loaded.RefreshToken)
+}
+
+func TestTokenCache_RejectsInvalidProfileNames(t *testing.T) {
+	invalid := []string{
+		"",
+		".",
+		"..",
+		"../outside",
+		"../../outside",
+		"sub/profile",
+		`sub\profile`,
+		"/abs/path",
+	}
+
+	for _, name := range invalid {
+		t.Run(name, func(t *testing.T) {
+			root := t.TempDir()
+			dir := filepath.Join(root, "tokens")
+			cache := NewTokenCache(dir)
+
+			require.Error(t, cache.Save(name, CachedTokens{RefreshToken: "t"}))
+			_, err := cache.Load(name)
+			require.Error(t, err)
+			require.Error(t, cache.Delete(name))
+
+			// Nothing may be created outside or inside the cache directory.
+			entries, err := os.ReadDir(root)
+			require.NoError(t, err)
+			assert.Empty(t, entries)
+		})
+	}
+}
+
+func TestTokenCache_Delete_DoesNotRemoveFilesOutsideDir(t *testing.T) {
+	root := t.TempDir()
+	dir := filepath.Join(root, "tokens")
+	require.NoError(t, os.MkdirAll(dir, 0o700))
+
+	victim := filepath.Join(root, "victim.enc")
+	require.NoError(t, os.WriteFile(victim, []byte("keep me"), 0o600))
+
+	cache := NewTokenCache(dir)
+	require.Error(t, cache.Delete("../victim"))
+
+	_, err := os.Stat(victim)
+	require.NoError(t, err, "file outside the token directory must survive")
+}
+
+func TestTokenCache_Load_DoesNotRemoveUndecryptableFileOutsideDir(t *testing.T) {
+	root := t.TempDir()
+	dir := filepath.Join(root, "tokens")
+	require.NoError(t, os.MkdirAll(dir, 0o700))
+
+	victim := filepath.Join(root, "victim.enc")
+	require.NoError(t, os.WriteFile(victim, []byte("not encrypted"), 0o600))
+
+	cache := NewTokenCache(dir)
+	_, err := cache.Load("../victim")
+	require.Error(t, err)
+
+	_, err = os.Stat(victim)
+	require.NoError(t, err, "file outside the token directory must survive")
+}
+
+func TestTokenCache_RejectsInvalidProfileNames_WrapsSentinel(t *testing.T) {
+	cache := NewTokenCache(t.TempDir())
+
+	require.ErrorIs(t, cache.Delete("../victim"), fmeErrors.ErrInvalidProfileName)
+	require.ErrorIs(t, cache.Delete(""), fmeErrors.ErrProfileNameRequired)
 }

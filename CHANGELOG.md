@@ -1,6 +1,13 @@
 
 # File Mover Express Releases
 
+## 1.2.1
+
+### Fixed
+
+* Transfer profile names are now validated before they are used as file names in the OIDC token cache, so a crafted name can no longer read or delete files outside the token folder. `LogoutOIDC` also rejects profiles that are not configured OIDC profiles. A profile name that merely contains `..` inside a longer name (for example `v1..v2`) remains valid.
+* A failure to save a cached OIDC session is now written to the log instead of being ignored.
+
 ## 1.2.0
 
 Adds support for the industry-standard ASC Media Hash List (ASC MHL) format: File Mover Express verifies your media against the manifest created at offload and surfaces the result throughout the app.

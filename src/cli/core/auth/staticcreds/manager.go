@@ -21,9 +21,9 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"strings"
 
 	"github.com/awslabs/filemoverexpress/config"
+	"github.com/awslabs/filemoverexpress/core/auth/profilename"
 )
 
 const (
@@ -73,7 +73,7 @@ func (m *Manager) Update(profileName string, creds StaticCredentials) error {
 
 // Vend returns the stored credentials for a profile. Daemon-internal ONLY — never exposed via RPC.
 func (m *Manager) Vend(profileName string) (StaticCredentials, error) {
-	if err := validateProfileName(profileName); err != nil {
+	if err := profilename.Validate(profileName); err != nil {
 		return StaticCredentials{}, err
 	}
 	path := m.filePath(profileName)
@@ -101,7 +101,7 @@ func (m *Manager) Vend(profileName string) (StaticCredentials, error) {
 
 // Delete removes a profile's stored credentials. Safe to call when none exist.
 func (m *Manager) Delete(profileName string) error {
-	if err := validateProfileName(profileName); err != nil {
+	if err := profilename.Validate(profileName); err != nil {
 		return err
 	}
 	err := os.Remove(m.filePath(profileName))
@@ -114,7 +114,7 @@ func (m *Manager) Delete(profileName string) error {
 // Has reports whether an encrypted secret exists for a profile. Used to set the read-only
 // has_secret_access_key hint without ever reading the secret back.
 func (m *Manager) Has(profileName string) bool {
-	if err := validateProfileName(profileName); err != nil {
+	if err := profilename.Validate(profileName); err != nil {
 		return false
 	}
 	_, err := os.Stat(m.filePath(profileName))
@@ -149,7 +149,7 @@ func maskAccessKeyID(id string) string {
 }
 
 func (m *Manager) write(profileName string, creds StaticCredentials) error {
-	if err := validateProfileName(profileName); err != nil {
+	if err := profilename.Validate(profileName); err != nil {
 		return err
 	}
 	if creds.AccessKeyID == "" || creds.SecretAccessKey == "" {
@@ -215,16 +215,4 @@ func (m *Manager) filePath(profileName string) string {
 // detected (decryption fails) rather than silently honored with the wrong profile's keys.
 func credentialAAD(profileName string) []byte {
 	return []byte("fme-static-credentials:" + profileName)
-}
-
-// validateProfileName rejects names that could escape the credentials directory (path traversal),
-// since the profile name is used directly as a filename.
-func validateProfileName(name string) error {
-	if name == "" {
-		return fmt.Errorf("profile name is required")
-	}
-	if name != filepath.Base(name) || strings.Contains(name, "..") || strings.ContainsAny(name, `/\`) {
-		return fmt.Errorf("invalid profile name %q", name)
-	}
-	return nil
 }
