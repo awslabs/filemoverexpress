@@ -1,7 +1,9 @@
 package cmd
 
 import (
+	"context"
 	"os"
+	"os/signal"
 	"path/filepath"
 	"runtime"
 	"strconv"
@@ -17,6 +19,7 @@ import (
 	transferapi "github.com/awslabs/filemoverexpress/core/transfer-api"
 	"github.com/awslabs/filemoverexpress/core/transferstats"
 	hotFolder "github.com/awslabs/filemoverexpress/core/upload/hot_folder"
+	"github.com/awslabs/filemoverexpress/core/versioncheck"
 	"github.com/awslabs/filemoverexpress/events"
 	"github.com/awslabs/filemoverexpress/globals"
 	"github.com/awslabs/filemoverexpress/logger"
@@ -76,6 +79,13 @@ func runDaemon(cmd *cobra.Command, _ []string) {
 	transferstats.Initialize()
 	hotFolder.Init()
 	initOIDCProvider()
+
+	// Cancel the background update check when the daemon receives a shutdown
+	// signal, so the goroutine has a real cancellation path rather than relying
+	// on process exit.
+	updateCtx, stopUpdateCheck := signal.NotifyContext(context.Background(), syscall.SIGHUP, syscall.SIGINT, syscall.SIGTERM)
+	defer stopUpdateCheck()
+	versioncheck.Start(updateCtx)
 
 	addressFlagUsed := cmd.Flags().Lookup("address").Changed
 	portsFlagUsed := cmd.Flags().Lookup("ports").Changed
