@@ -1,13 +1,11 @@
 
 # File Mover Express Releases
 
-## Unreleased
+## 1.3.0
 
 ### Added
 
 * **Update notifications**: the daemon now checks for a newer File Mover Express release shortly after it starts and once a day after that, and when a newer version is published it surfaces the in-app update prompt (a notification, a log entry, and the update icon in the toolbar) with the new version number and its release notes. The check is a single read-only request to the public GitHub releases API; it sends no account or usage data, and if it fails for any reason the failure is logged quietly and never interrupts a transfer. Development builds do not check. Set the `FME_DISABLE_UPDATE_CHECK` environment variable to any non-empty value to turn the check off.
-
-## 1.2.1
 
 ### Fixed
 
