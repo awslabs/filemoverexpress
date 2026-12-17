@@ -179,6 +179,7 @@ func (p *OIDCProvider) InitiateLogin(
 // GetStatus returns the current auth status for a profile (no network calls).
 func (p *OIDCProvider) GetStatus(profileName string, cfg *OIDCConfig) OIDCStatus {
 	p.ensureLoaded(profileName, cfg)
+	p.invalidateMismatchedSession(profileName, cfg)
 
 	p.mu.RLock()
 	defer p.mu.RUnlock()
@@ -205,6 +206,7 @@ func (p *OIDCProvider) GetStatus(profileName string, cfg *OIDCConfig) OIDCStatus
 // GetCredentials returns cached AWS credentials, refreshing if near expiry.
 func (p *OIDCProvider) GetCredentials(profileName string, cfg *OIDCConfig) (*AWSCredentials, error) {
 	p.ensureLoaded(profileName, cfg)
+	p.invalidateMismatchedSession(profileName, cfg)
 
 	p.mu.RLock()
 	session := p.sessions[profileName]
@@ -289,6 +291,13 @@ func (p *OIDCProvider) restoreCachedSession(profileName string, cfg OIDCConfig) 
 	if err != nil {
 		slog.Warn("cached OIDC session unreadable, removing",
 			"profile", profileName, "error", err)
+		_ = p.tokenCache.Delete(profileName)
+		return
+	}
+
+	if cached.ConfigFingerprint != fingerprintOIDCConfig(cfg) {
+		slog.Warn("cached OIDC session configuration changed, removing",
+			"profile", profileName)
 		_ = p.tokenCache.Delete(profileName)
 		return
 	}
@@ -691,14 +700,45 @@ func (p *OIDCProvider) persistIfEnabled(profileName string, session *OIDCSession
 		return
 	}
 	tokens := CachedTokens{
-		RefreshToken: session.oauth2Token.RefreshToken,
-		TokenExpiry:  session.oauth2Token.Expiry,
-		Identity:     session.Identity,
+		RefreshToken:      session.oauth2Token.RefreshToken,
+		TokenExpiry:       session.oauth2Token.Expiry,
+		Identity:          session.Identity,
+		ConfigFingerprint: fingerprintOIDCConfig(session.Config),
 	}
 	if err := p.tokenCache.Save(profileName, tokens); err != nil {
 		slog.Warn("failed to persist OIDC session",
 			slog.String("profileName", profileName), slog.Any("error", err))
 	}
+}
+
+func fingerprintOIDCConfig(cfg OIDCConfig) string {
+	data, err := json.Marshal(cfg)
+	if err != nil {
+		return ""
+	}
+	sum := sha256.Sum256(data)
+	return fmt.Sprintf("%x", sum)
+}
+
+func (p *OIDCProvider) invalidateMismatchedSession(profileName string, cfg *OIDCConfig) {
+	if cfg == nil {
+		return
+	}
+	p.mu.RLock()
+	session := p.sessions[profileName]
+	mismatched := session != nil && !oidcConfigsEqual(session.Config, *cfg)
+	p.mu.RUnlock()
+	if !mismatched {
+		return
+	}
+	if err := p.Logout(profileName); err != nil {
+		slog.Warn("failed to invalidate stale OIDC session",
+			"profile", profileName, "error", err)
+	}
+}
+
+func oidcConfigsEqual(left, right OIDCConfig) bool {
+	return fingerprintOIDCConfig(left) == fingerprintOIDCConfig(right)
 }
 
 func (p *OIDCProvider) setSessionError(profileName string, session *OIDCSession, errMsg string) {

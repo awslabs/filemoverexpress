@@ -28,37 +28,68 @@ func (*FileMoverServer) SetConfiguration(
 		}), connect.NewError(connect.CodeResourceExhausted, errors.New(strUnableToWriteConfig))
 	}
 
-	newConfig, err := configtypes.FromGRPCProtobuf(req.Msg, cfg.APIServer)
+	var oldProfiles map[string]configtypes.TransferProfile
+	var newConfig configtypes.FmeConfig
+	var mutationErr error
+	err := config.UpdateConfiguration(func(current *configtypes.FmeConfig) error {
+		if req.Msg.Revision == "" {
+			mutationErr = config.ErrConfigurationRevisionRequired
+			return config.ErrConfigurationRevisionRequired
+		}
+		currentRevision, revisionErr := config.Revision(*current)
+		if revisionErr != nil {
+			mutationErr = revisionErr
+			return revisionErr
+		}
+		if req.Msg.Revision != currentRevision {
+			mutationErr = config.ErrConfigurationChanged
+			return config.ErrConfigurationChanged
+		}
+		parsed, parseErr := configtypes.FromGRPCProtobuf(req.Msg, current.APIServer)
+		if parseErr != nil {
+			mutationErr = parseErr
+			return parseErr
+		}
+		// The whole-config RPC accepts notification destinations from the wire. Their
+		// names are used as secret-store filenames, so validate them here the same
+		// way the per-destination RPC does - otherwise a crafted name could escape
+		// the notification directory.
+		if validationErr := validateNotificationDestinations(parsed); validationErr != nil {
+			mutationErr = validationErr
+			return validationErr
+		}
+		oldProfiles = current.Protocols.S3.TransferProfiles
+		newConfig = parsed
+		*current = parsed
+		return nil
+	})
 	if err != nil {
-		return connect.NewResponse(&fmev1.SetConfigurationResponse{
-			Success: false,
-			Message: err.Error(),
-		}), connect.NewError(connect.CodeInvalidArgument, err)
-	}
-
-	// The whole-config RPC accepts notification destinations from the wire. Their
-	// names are used as secret-store filenames, so validate them here the same
-	// way the per-destination RPC does - otherwise a crafted name could escape
-	// the notification directory.
-	if err := validateNotificationDestinations(newConfig); err != nil {
-		return connect.NewResponse(&fmev1.SetConfigurationResponse{
-			Success: false,
-			Message: err.Error(),
-		}), connect.NewError(connect.CodeInvalidArgument, err)
-	}
-
-	err = config.SaveConfig(&newConfig)
-	if err != nil {
+		if errors.Is(mutationErr, config.ErrConfigurationChanged) ||
+			errors.Is(mutationErr, config.ErrConfigurationRevisionRequired) {
+			return connect.NewResponse(&fmev1.SetConfigurationResponse{
+				Success: false,
+				Message: mutationErr.Error(),
+			}), connect.NewError(connect.CodeFailedPrecondition, mutationErr)
+		}
+		if mutationErr != nil {
+			return connect.NewResponse(&fmev1.SetConfigurationResponse{
+				Success: false,
+				Message: mutationErr.Error(),
+			}), connect.NewError(connect.CodeInvalidArgument, mutationErr)
+		}
 		return connect.NewResponse(&fmev1.SetConfigurationResponse{
 			Success: false,
 			Message: strUnableToWriteConfig,
 		}), connect.NewError(connect.CodeInternal, errors.New(strUnableToWriteConfig))
 	}
+	if invalidationErr := invalidateReplacedOIDCProfiles(oldProfiles, newConfig.Protocols.S3.TransferProfiles); invalidationErr != nil {
+		logger.Warn("failed to invalidate updated OIDC profile session: %v", invalidationErr)
+	}
 
 	// Best-effort: reclaim stored secrets for profiles that no longer use access-key auth (deleted,
 	// renamed, or switched to another method). The whole-config save has no per-profile delete hook,
 	// so we diff the old profile set against the new one here. Failures are logged, not fatal.
-	cleanupOrphanedStaticCredentials(cfg.Protocols.S3.TransferProfiles, newConfig.Protocols.S3.TransferProfiles)
+	cleanupOrphanedStaticCredentials(oldProfiles, newConfig.Protocols.S3.TransferProfiles)
 
 	return connect.NewResponse(&fmev1.SetConfigurationResponse{
 		Success: true,

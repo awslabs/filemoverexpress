@@ -26,7 +26,13 @@ import {
 } from '@classes/grpc';
 import { CallbackClient, Code, ConnectError, createCallbackClient, Interceptor } from '@connectrpc/connect';
 import { createGrpcWebTransport } from '@connectrpc/connect-web';
-import { GetConfigurationRequestSchema, GRPCFmeConfig, SetConfigurationResponse } from '@gen/es/fme/v1/config_pb';
+import {
+    GetConfigurationRequestSchema,
+    GRPCFmeConfig,
+    ImportTransferProfilesRequestSchema,
+    ImportTransferProfilesResponse,
+    SetConfigurationResponse,
+} from '@gen/es/fme/v1/config_pb';
 import { EventType } from '@gen/es/fme/v1/events_pb';
 import { FmeService, ListEventsRequestSchema, ListEventsResponse } from '@gen/es/fme/v1/fme_service_pb';
 import { InventoryReportRequestSchema, InventoryReportResponse } from '@gen/es/fme/v1/inventory_pb';
@@ -249,6 +255,30 @@ export class FmeClientService {
             },
         );
 
+        return sub.asObservable();
+    }
+
+    importTransferProfiles(contents: string, overwriteProfiles: string[] = []): Observable<ImportTransferProfilesResponse> {
+        const sub = new Subject<ImportTransferProfilesResponse>();
+        if (!this.connectClient) {
+            sub.error(new StreamingClientError(StreamingClientErrorType.StreamingClientNull));
+            return sub.asObservable();
+        }
+
+        const request = create(ImportTransferProfilesRequestSchema);
+        request.contents = contents;
+        request.overwriteProfiles = overwriteProfiles;
+        this.connectClient.importTransferProfiles(
+            request,
+            (err: ConnectError | undefined, res: ImportTransferProfilesResponse) => {
+                if (err) {
+                    sub.error(err);
+                    return;
+                }
+                sub.next(res);
+                sub.complete();
+            },
+        );
         return sub.asObservable();
     }
 

@@ -15,6 +15,11 @@ export const ADD_ICON: DropdownIcon = {
     iconColor: 'inherit',
 };
 
+export const IMPORT_ICON: DropdownIcon = {
+    icon: 'upload_file',
+    iconColor: 'inherit',
+};
+
 export const ADD_CIRCLE_ICON: DropdownIcon = {
     icon: 'add_circle_outline',
     iconColor: 'inherit',

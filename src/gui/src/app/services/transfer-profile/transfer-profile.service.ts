@@ -1,5 +1,6 @@
 import { inject, Injectable, OnDestroy, signal } from '@angular/core';
 import { ConfirmationModalComponent } from '@app/components/modals/confirmation-modal/confirmation-modal.component';
+import { ImportTransferProfileModalComponent } from '@app/components/modals/import-transfer-profile-modal/import-transfer-profile-modal.component';
 import { TransferProfileEditorModalComponent } from '@app/components/modals/transfer-profile-editor-modal/transfer-profile-editor-modal.component';
 import { MetadataService } from '../metadata/metadata.service';
 import { BehaviorSubject, Observable, of, Subject, Subscription } from 'rxjs';
@@ -335,6 +336,24 @@ export class TransferProfileService implements OnDestroy {
                     this.notifications.warning(`Error occurred when adding transfer profile ${profile.name}: ${error}`);
                 },
             });
+        });
+    }
+
+    /**
+     * Opens the profile import dialog. The daemon validates and merges the imported
+     * profiles before returning their names.
+     */
+    import(): void {
+        this.dialog.open(ImportTransferProfileModalComponent, {
+            width: '60%',
+            maxWidth: '620px',
+            autoFocus: 'dialog',
+        }).afterClosed().subscribe((profiles: string[] | undefined) => {
+            const profile = profiles?.[0];
+            if (profile) {
+                this.selectSavedProfile(profile);
+                this.transferProfileEdited$.next(profile);
+            }
         });
     }
 

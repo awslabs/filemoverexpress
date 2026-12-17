@@ -22,6 +22,18 @@ message SetConfigurationResponse {
     string message = 2;
 }
 
+message ImportTransferProfilesRequest {
+    string contents = 1;
+    repeated string overwrite_profiles = 2;
+}
+
+message ImportTransferProfilesResponse {
+    bool success = 1;
+    string message = 2;
+    repeated string imported_profiles = 3;
+    repeated string conflicts = 4;
+}
+
 message FmeConfig {
     GeneralSettings general = 1;
     LoggingSettings logging = 2;
@@ -184,6 +196,7 @@ message GRPCFmeConfig {
     Protocols protocols = 4;
     repeated UploadHotFolderSettings upload_hot_folders = 5;
     NotificationSettings notifications = 6;
+    string revision = 7;
 }
 
 

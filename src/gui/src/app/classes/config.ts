@@ -24,6 +24,7 @@ export class FmeConfig implements ConfigInterfaces.FmeConfig {
         // unchanged (mapped to/from the protobuf message) so a whole-config save never
         // wipes it.
         public notifications?: Notifications,
+        public revision = '',
     ) {
     }
 
@@ -39,6 +40,7 @@ export class FmeConfig implements ConfigInterfaces.FmeConfig {
             Protocols.fromJson(input.protocols),
             hotFolders,
             input.notifications ? Notifications.fromJson(input.notifications) : undefined,
+            input.revision ?? '',
         );
     }
 
@@ -68,6 +70,7 @@ export class FmeConfig implements ConfigInterfaces.FmeConfig {
             input.protocols ? Protocols.fromProtobuf(input.protocols) : Protocols.fromJson(DEFAULT_PROTOCOLS_SETTINGS),
             hotFolders,
             input.notifications ? Notifications.fromProtobuf(input.notifications) : undefined,
+            input.revision,
         );
     }
 
@@ -83,6 +86,7 @@ export class FmeConfig implements ConfigInterfaces.FmeConfig {
         grpcConfig.notifications = this.notifications
             ? Notifications.jsonToProtobuf(this.notifications)
             : undefined;
+        grpcConfig.revision = this.revision;
         return grpcConfig;
     }
 }

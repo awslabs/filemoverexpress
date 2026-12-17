@@ -26,11 +26,12 @@ func (m *Manager) Upsert(
 		dest.URLHint = existing.URLHint
 	}
 
-	cfg := config.LoadConfiguration()
-	cfg.Notifications.Destinations = applyDefault(
-		replaceDestination(cfg.Notifications.Destinations, dest), dest,
-	)
-	if err := config.SaveConfig(&cfg); err != nil {
+	if err := config.UpdateConfiguration(func(cfg *configtypes.FmeConfig) error {
+		cfg.Notifications.Destinations = applyDefault(
+			replaceDestination(cfg.Notifications.Destinations, dest), dest,
+		)
+		return nil
+	}); err != nil {
 		return dest, fmt.Errorf("save config: %w", err)
 	}
 	return dest, nil
@@ -38,9 +39,10 @@ func (m *Manager) Upsert(
 
 // Remove deletes a destination's metadata from config and its stored URL.
 func (m *Manager) Remove(name string) error {
-	cfg := config.LoadConfiguration()
-	cfg.Notifications.Destinations = removeDestination(cfg.Notifications.Destinations, name)
-	if err := config.SaveConfig(&cfg); err != nil {
+	if err := config.UpdateConfiguration(func(cfg *configtypes.FmeConfig) error {
+		cfg.Notifications.Destinations = removeDestination(cfg.Notifications.Destinations, name)
+		return nil
+	}); err != nil {
 		return fmt.Errorf("save config: %w", err)
 	}
 	return m.store.Delete(name)

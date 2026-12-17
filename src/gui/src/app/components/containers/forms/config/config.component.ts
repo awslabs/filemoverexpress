@@ -330,6 +330,7 @@ export class ConfigComponent implements OnInit {
                 };
             }
             const input = FmeConfig.fromJson(settings);
+            input.revision = this.originalConfig?.revision ?? '';
 
             this.fmeClientService.setConfiguration(input).subscribe({
                 next: () => {
