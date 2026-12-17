@@ -1,6 +1,6 @@
 import { Component, computed, inject, ChangeDetectionStrategy } from '@angular/core';
 import { SelectMenuDropdownComponent } from '@primitives/forms/select-menu-dropdown/select-menu-dropdown.component';
-import { ADD_ICON, EDIT_ICON, TRASH_ICON } from '@primitives/forms/select-menu-dropdown/select-menu-dropdown.constants';
+import { ADD_ICON, EDIT_ICON, IMPORT_ICON, TRASH_ICON } from '@primitives/forms/select-menu-dropdown/select-menu-dropdown.constants';
 import { ActionIcon, DropdownItem } from '@primitives/forms/select-menu-dropdown/select-menu-dropdown.interfaces';
 import { MetadataService } from '@services/metadata/metadata.service';
 import { TransferProfileService } from '@services/transfer-profile/transfer-profile.service';
@@ -32,6 +32,7 @@ export class TransferProfileSelectorDropdownComponent {
                 (itm) => this.createTransferProfileNameSubRow(itm, this.allowUiConfiguration()),
             ),
             this.createAddTransferProfileSubRow(),
+            this.createImportTransferProfileSubRow(),
         ];
     });
 
@@ -113,6 +114,28 @@ export class TransferProfileSelectorDropdownComponent {
             text: 'Add Transfer Profile...',
             tooltipText: `The configuration for this daemon doesn't allow editing it through the GUI.
             Update the configuration file on the daemon machine to add a Transfer Profile.`,
+        };
+    }
+
+    private createImportTransferProfileSubRow(): DropdownItem {
+        if (this.allowUiConfiguration()) {
+            return {
+                id: 'import-transfer-profile-sub-row',
+                type: 'section-item',
+                leadingIcon: {...IMPORT_ICON, iconColor: 'blue'},
+                textColor: 'blue',
+                text: 'Import Transfer Profile...',
+                itemClickHandler: () => this.txpService.import(),
+            };
+        }
+        return {
+            id: 'import-transfer-profile-sub-row',
+            type: 'section-item',
+            leadingIcon: {...IMPORT_ICON, iconColor: 'blue'},
+            textColor: 'blue',
+            text: 'Import Transfer Profile...',
+            tooltipText: `The configuration for this daemon doesn't allow editing it through the GUI.
+            Update the configuration file on the daemon machine to import a Transfer Profile.`,
         };
     }
 

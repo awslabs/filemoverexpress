@@ -23,6 +23,11 @@ func (*FileMoverServer) GetConfiguration(
 
 	grpcCfg := cfg.ToGRPCProtobuf()
 	stampAccessKeyInfo(grpcCfg)
+	revision, err := config.Revision(cfg)
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInternal, err)
+	}
+	grpcCfg.Revision = revision
 
 	return connect.NewResponse(grpcCfg), nil
 }

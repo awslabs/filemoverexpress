@@ -15,9 +15,10 @@ type (
 	// CachedTokens holds the data persisted to disk for an OIDC session.
 	// The id_token is explicitly NOT persisted — it is re-derived from the refresh token.
 	CachedTokens struct {
-		RefreshToken string    `json:"refresh_token"`
-		TokenExpiry  time.Time `json:"token_expiry"`
-		Identity     string    `json:"identity"`
+		RefreshToken      string    `json:"refresh_token"`
+		TokenExpiry       time.Time `json:"token_expiry"`
+		Identity          string    `json:"identity"`
+		ConfigFingerprint string    `json:"config_fingerprint"`
 	}
 
 	// TokenCache manages encrypted persistence of OIDC refresh tokens to disk.

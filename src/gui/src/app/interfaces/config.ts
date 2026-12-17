@@ -20,6 +20,7 @@ export interface FmeConfig {
     // type (mapped to/from the protobuf message by the Notifications class) rather than
     // holding the raw gRPC message here.
     notifications?: Notifications;
+    revision?: string;
 }
 
 export interface Notifications {

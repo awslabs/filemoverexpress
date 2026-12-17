@@ -1,6 +1,9 @@
 package config
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
+	"errors"
 	"fmt"
 	"maps"
 	"os"
@@ -33,6 +36,10 @@ var (
 	configLock            = sync.Mutex{}
 	boundFlags            = make(map[string]*pflag.Flag)
 	fileProvider          *file.File
+	// ErrConfigurationChanged indicates a stale GUI configuration save.
+	ErrConfigurationChanged = errors.New("configuration changed while it was being edited")
+	// ErrConfigurationRevisionRequired indicates a whole-config save without a revision marker.
+	ErrConfigurationRevisionRequired = errors.New("configuration revision is required")
 )
 
 type (
@@ -207,12 +214,44 @@ func marshalConfigToFile(cfg configtypes.FmeConfig, filePath string) error {
 // keeps returning the stale startup snapshot until the file watcher happens to fire,
 // and a later whole-config save would persist that stale snapshot back over this one.
 func SaveConfig(cfg *configtypes.FmeConfig) error {
+	configLock.Lock()
+	defer configLock.Unlock()
+	return persistConfig(cfg)
+}
+
+func persistConfig(cfg *configtypes.FmeConfig) error {
 	if err := marshalConfigToFile(*cfg, configFile); err != nil {
 		return err
 	}
 	cachedCfg.Store(*cfg)
 	initialized = true
 	return nil
+}
+
+// UpdateConfiguration serializes a read-modify-write against the current
+// in-memory configuration so concurrent GUI operations cannot save stale state.
+func UpdateConfiguration(update func(*configtypes.FmeConfig) error) error {
+	configLock.Lock()
+	defer configLock.Unlock()
+
+	if !initialized {
+		return fmt.Errorf("configuration has not been initialized")
+	}
+	cfg := cachedCfg.Load().(configtypes.FmeConfig)
+	if err := update(&cfg); err != nil {
+		return err
+	}
+	return persistConfig(&cfg)
+}
+
+// Revision returns a deterministic marker for detecting stale whole-config GUI saves.
+func Revision(cfg configtypes.FmeConfig) (string, error) {
+	data, err := yamlv3.Marshal(cfg)
+	if err != nil {
+		return "", fmt.Errorf("failed to marshal configuration revision: %w", err)
+	}
+	sum := sha256.Sum256(data)
+	return hex.EncodeToString(sum[:]), nil
 }
 
 func BindFlag(key string, flag *pflag.Flag) error {

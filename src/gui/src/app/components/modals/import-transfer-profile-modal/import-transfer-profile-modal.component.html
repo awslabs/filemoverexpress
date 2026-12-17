@@ -1,0 +1,61 @@
+<h1 mat-dialog-title>Import Transfer Profile</h1>
+
+<div mat-dialog-content class="content">
+    <p>
+        Select a File Mover transfer profile supplied by a studio or production
+        team. The import merges profiles without replacing other settings.
+    </p>
+    <input
+        #fileInput
+        type="file"
+        accept=".yaml,.yml,.fmeprofile"
+        hidden
+        (change)="fileSelected($event)"
+    />
+
+    @if (fileName) {
+        <p class="selected-file">
+            Selected: <strong>{{ fileName }}</strong>
+        </p>
+    }
+    @if (importing) {
+        <p>Validating and importing...</p>
+    }
+    @if (conflicts.length) {
+        <div class="conflict" role="alert">
+            <strong>The following transfer profiles already exist:</strong>
+            <ul>
+                @for (profile of conflicts; track profile) {
+                    <li>{{ profile }}</li>
+                }
+            </ul>
+            Replace them with the imported versions, or cancel to keep the
+            current configuration.
+        </div>
+    }
+</div>
+
+<div mat-dialog-actions class="modal-buttons">
+    <fme-button
+        type="stroked"
+        text="Cancel"
+        [onClick]="cancel()"
+        [disabled]="importing"
+    ></fme-button>
+    @if (conflicts.length) {
+        <fme-button
+            type="filled"
+            color="warn"
+            text="Replace and Import"
+            [onClick]="replace()"
+            [disabled]="importing"
+        ></fme-button>
+    } @else {
+        <fme-button
+            type="filled"
+            text="Choose File"
+            [onClick]="chooseFile()"
+            [disabled]="importing"
+        ></fme-button>
+    }
+</div>

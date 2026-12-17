@@ -45,6 +45,45 @@ Before you can transfer files with File Mover Express, you must add a remote con
 
 4. Choose **Save**.
 
+### Importing a Transfer Profile
+
+Use **Import Transfer Profile** from the transfer-profile menu when a studio or
+production team gives you a `.fmeprofile`, `.yaml`, or `.yml` file. File Mover
+Express validates the document, merges only its transfer profiles into the
+current configuration, and asks for confirmation before replacing a profile
+with the same name. Existing profiles, hot folders, daemon settings, and
+notification settings are preserved.
+
+An import file is a narrow profile document, not a complete
+`configuration.yaml`:
+
+```yaml
+version: 1
+protocols:
+  s3:
+    transferProfiles:
+      studio-example:
+        bucket: studio-ingress-bucket
+        region: us-west-2
+        authMethod: 2
+        oidcConfig:
+          issuerUrl: https://login.example.com/tenant/v2.0
+          clientId: public-client-id
+          roleArn: arn:aws:iam::EXAMPLE:role/studio
+          scopes: [openid, email, profile, offline_access]
+          persistSession: false
+        enableMetadataFilter: true
+        paths:
+          remote: _Studio/
+```
+
+The daemon writes a rollback copy to `configuration.yaml.bak` before applying
+an import. Import files must use a supported schema version and cannot include
+whole-config fields, unknown fields, access-key authentication, local paths,
+custom CA-bundle paths, or embedded secrets. OIDC authentication still requires
+the user to sign in normally; no OIDC token or AWS credential is carried by the
+profile file.
+
 ## CLI Configuration
 
 If you aren't using an OS with a desktop, you can configure File Mover Express using the command line interface.

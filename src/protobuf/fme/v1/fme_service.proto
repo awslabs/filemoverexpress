@@ -20,6 +20,7 @@ service FmeService {
     rpc Shutdown (fme.v1.ShutdownRequest) returns (fme.v1.ShutdownResponse) {}
     rpc GetConfiguration (fme.v1.GetConfigurationRequest) returns (fme.v1.GRPCFmeConfig) {}
     rpc SetConfiguration (fme.v1.GRPCFmeConfig) returns (fme.v1.SetConfigurationResponse) {}
+    rpc ImportTransferProfiles (fme.v1.ImportTransferProfilesRequest) returns (fme.v1.ImportTransferProfilesResponse) {}
     rpc SetNotificationDestination (fme.v1.SetNotificationDestinationRequest) returns (fme.v1.SetNotificationDestinationResponse) {}
     rpc DeleteNotificationDestination (fme.v1.DeleteNotificationDestinationRequest) returns (fme.v1.DeleteNotificationDestinationResponse) {}
     rpc SendTestNotification (fme.v1.SendTestNotificationRequest) returns (fme.v1.SendTestNotificationResponse) {}

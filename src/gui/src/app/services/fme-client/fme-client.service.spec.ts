@@ -285,6 +285,20 @@ describe('FmeClientService', function () {
             expect(cfg.toProtobuf).toHaveBeenCalled();
         });
 
+        it('importTransferProfiles sends YAML contents and overwrite confirmation', async () => {
+            const request = unarySuccess('importTransferProfiles', {
+                success: true,
+                importedProfiles: ['studio'],
+                conflicts: [],
+            });
+
+            const res = await firstValueFrom(service.importTransferProfiles('version: 1', ['studio']));
+
+            expect(res.importedProfiles).toEqual(['studio']);
+            expect(request.mock.calls[0][0].contents).toBe('version: 1');
+            expect(request.mock.calls[0][0].overwriteProfiles).toEqual(['studio']);
+        });
+
         it('listJobs maps protobuf jobs to Job instances', async () => {
             unarySuccess('listJobs', {jobs: [{jobId: 'a', name: 'Job A'}, {jobId: 'b', name: 'Job B'}]});
             const jobs = await firstValueFrom(service.listJobs());
