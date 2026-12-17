@@ -21,12 +21,16 @@ func NewRealSTSClient() *RealSTSClient {
 //nolint:revive // argument-limit: interface method signature defined in oidc_provider.go
 func (*RealSTSClient) AssumeRoleWithWebIdentity(
 	ctx context.Context,
+	region string,
 	roleARN string,
 	sessionName string,
 	webIdentityToken string,
 	durationSeconds int32,
 ) (*AWSCredentials, error) {
-	cfg, err := config.LoadDefaultConfig(ctx)
+	loadOptions := []func(*config.LoadOptions) error{
+		config.WithRegion(region),
+	}
+	cfg, err := config.LoadDefaultConfig(ctx, loadOptions...)
 	if err != nil {
 		return nil, fmt.Errorf("load AWS config for STS: %w", err)
 	}

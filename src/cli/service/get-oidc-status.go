@@ -39,6 +39,7 @@ func getOIDCConfigForProfile(profileName string) *auth.OIDCConfig {
 		IssuerURL:              tp.OIDCConfig.IssuerURL,
 		ClientID:               tp.OIDCConfig.ClientID,
 		RoleARN:                tp.OIDCConfig.RoleARN,
+		Region:                 tp.Region,
 		Scopes:                 tp.OIDCConfig.Scopes,
 		PersistSession:         tp.OIDCConfig.PersistSession,
 		CustomCABundle:         tp.OIDCConfig.CustomCABundle,

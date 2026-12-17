@@ -34,6 +34,7 @@ var (
 	oidcProvider *auth.OIDCProvider
 
 	errOIDCProviderNotInitialized = errors.New("OIDC provider not initialized")
+	errOIDCConfigMissing          = errors.New("OIDC configuration is missing")
 )
 
 type (
@@ -217,6 +218,10 @@ func getOIDCSession(tp configtypes.TransferProfile) (*aws.Config, error) {
 	}
 
 	oidcCfg := mapTransferProfileToOIDCConfig(tp.OIDCConfig)
+	if oidcCfg == nil {
+		return nil, errOIDCConfigMissing
+	}
+	oidcCfg.Region = tp.Region
 
 	// Fail fast: verify credentials are obtainable before building the client.
 	// This surfaces ErrOIDCNotAuthenticated immediately rather than on first S3 call.

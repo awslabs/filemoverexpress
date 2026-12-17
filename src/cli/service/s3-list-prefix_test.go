@@ -162,6 +162,7 @@ func (*mockSTSClient) AssumeRoleWithWebIdentity(
 	_ string,
 	_ string,
 	_ string,
+	_ string,
 	_ int32,
 ) (*auth.AWSCredentials, error) {
 	return &auth.AWSCredentials{}, nil

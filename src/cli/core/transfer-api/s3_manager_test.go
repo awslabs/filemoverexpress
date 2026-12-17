@@ -250,6 +250,7 @@ func (*testSTSClient) AssumeRoleWithWebIdentity(
 	_ string,
 	_ string,
 	_ string,
+	_ string,
 	_ int32,
 ) (*auth.AWSCredentials, error) {
 	return &auth.AWSCredentials{
@@ -396,6 +397,7 @@ type testSTSClientWithExpiry struct{}
 
 func (*testSTSClientWithExpiry) AssumeRoleWithWebIdentity(
 	_ context.Context,
+	_ string,
 	_ string,
 	_ string,
 	_ string,
