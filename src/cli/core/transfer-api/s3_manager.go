@@ -217,11 +217,10 @@ func getOIDCSession(tp configtypes.TransferProfile) (*aws.Config, error) {
 		return nil, errOIDCProviderNotInitialized
 	}
 
-	oidcCfg := mapTransferProfileToOIDCConfig(tp.OIDCConfig)
+	oidcCfg := mapTransferProfileToOIDCConfig(tp)
 	if oidcCfg == nil {
 		return nil, errOIDCConfigMissing
 	}
-	oidcCfg.Region = tp.Region
 
 	// Fail fast: verify credentials are obtainable before building the client.
 	// This surfaces ErrOIDCNotAuthenticated immediately rather than on first S3 call.
@@ -243,18 +242,19 @@ func getOIDCSession(tp configtypes.TransferProfile) (*aws.Config, error) {
 }
 
 // mapTransferProfileToOIDCConfig converts the config types to the auth package types.
-func mapTransferProfileToOIDCConfig(src *configtypes.OIDCConfig) *auth.OIDCConfig {
-	if src == nil {
+func mapTransferProfileToOIDCConfig(tp configtypes.TransferProfile) *auth.OIDCConfig {
+	if tp.OIDCConfig == nil {
 		return nil
 	}
 	return &auth.OIDCConfig{
-		IssuerURL:              src.IssuerURL,
-		ClientID:               src.ClientID,
-		RoleARN:                src.RoleARN,
-		Scopes:                 src.Scopes,
-		PersistSession:         src.PersistSession,
-		CustomCABundle:         src.CustomCABundle,
-		SessionDurationSeconds: src.SessionDurationSeconds,
+		IssuerURL:              tp.OIDCConfig.IssuerURL,
+		ClientID:               tp.OIDCConfig.ClientID,
+		RoleARN:                tp.OIDCConfig.RoleARN,
+		Region:                 tp.Region,
+		Scopes:                 tp.OIDCConfig.Scopes,
+		PersistSession:         tp.OIDCConfig.PersistSession,
+		CustomCABundle:         tp.OIDCConfig.CustomCABundle,
+		SessionDurationSeconds: tp.OIDCConfig.SessionDurationSeconds,
 	}
 }
 

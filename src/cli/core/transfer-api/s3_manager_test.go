@@ -319,7 +319,7 @@ func TestOIDCCredentialProvider_Retrieve_ReturnsCanExpire(t *testing.T) {
 }
 
 func TestMapTransferProfileToOIDCConfig_Nil(t *testing.T) {
-	result := mapTransferProfileToOIDCConfig(nil)
+	result := mapTransferProfileToOIDCConfig(configtypes.TransferProfile{})
 	if result != nil {
 		t.Errorf("mapTransferProfileToOIDCConfig(nil) = %v, want nil", result)
 	}
@@ -336,7 +336,11 @@ func TestMapTransferProfileToOIDCConfig_Populated(t *testing.T) {
 		SessionDurationSeconds: 3600,
 	}
 
-	result := mapTransferProfileToOIDCConfig(src)
+	tp := configtypes.TransferProfile{
+		Region:     "eu-west-2",
+		OIDCConfig: src,
+	}
+	result := mapTransferProfileToOIDCConfig(tp)
 	if result == nil {
 		t.Fatal("mapTransferProfileToOIDCConfig() returned nil for non-nil input")
 	}
@@ -349,9 +353,13 @@ func TestMapTransferProfileToOIDCConfig_Populated(t *testing.T) {
 	if result.RoleARN != src.RoleARN {
 		t.Errorf("RoleARN = %q, want %q", result.RoleARN, src.RoleARN)
 	}
+	if result.Region != tp.Region {
+		t.Errorf("Region = %q, want %q", result.Region, tp.Region)
+	}
 	if len(result.Scopes) != len(src.Scopes) {
 		t.Errorf("Scopes length = %d, want %d", len(result.Scopes), len(src.Scopes))
 	}
+
 	if result.PersistSession != src.PersistSession {
 		t.Errorf("PersistSession = %v, want %v", result.PersistSession, src.PersistSession)
 	}
@@ -360,6 +368,24 @@ func TestMapTransferProfileToOIDCConfig_Populated(t *testing.T) {
 	}
 	if result.SessionDurationSeconds != src.SessionDurationSeconds {
 		t.Errorf("SessionDurationSeconds = %d, want %d", result.SessionDurationSeconds, src.SessionDurationSeconds)
+	}
+}
+
+func TestGetOIDCSession_MissingOIDCConfig(t *testing.T) {
+	origProvider := oidcProvider
+	oidcProvider = auth.NewOIDCProvider(t.TempDir(), &testSTSClient{})
+	t.Cleanup(func() {
+		oidcProvider = origProvider
+	})
+
+	_, err := getOIDCSession(configtypes.TransferProfile{
+		Name:       "missing-oidc-config",
+		Region:     mock.UnitTestMockRegion,
+		AuthMethod: configtypes.AuthMethodOIDC,
+	})
+
+	if !errors.Is(err, errOIDCConfigMissing) {
+		t.Fatalf("getOIDCSession() error = %v, want %v", err, errOIDCConfigMissing)
 	}
 }
 

@@ -3,6 +3,7 @@ package auth
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/service/sts"
@@ -27,6 +28,10 @@ func (*RealSTSClient) AssumeRoleWithWebIdentity(
 	webIdentityToken string,
 	durationSeconds int32,
 ) (*AWSCredentials, error) {
+	if strings.TrimSpace(region) == "" {
+		return nil, fmt.Errorf("region is required for STS AssumeRoleWithWebIdentity")
+	}
+
 	loadOptions := []func(*config.LoadOptions) error{
 		config.WithRegion(region),
 	}
