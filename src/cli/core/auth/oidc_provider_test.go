@@ -15,6 +15,7 @@ type mockSTSClient struct {
 	callCount        int
 	lastRoleARN      string
 	lastSessionName  string
+	lastRegion       string
 	lastDuration     int32
 	returnCreds      *AWSCredentials
 	returnErr        error
@@ -22,6 +23,7 @@ type mockSTSClient struct {
 
 func (m *mockSTSClient) AssumeRoleWithWebIdentity(
 	_ context.Context,
+	region string,
 	roleARN string,
 	sessionName string,
 	_ string,
@@ -29,6 +31,7 @@ func (m *mockSTSClient) AssumeRoleWithWebIdentity(
 ) (*AWSCredentials, error) {
 	m.callCount++
 	m.lastRoleARN = roleARN
+	m.lastRegion = region
 	m.lastSessionName = sessionName
 	m.lastDuration = durationSeconds
 	if m.returnErr != nil {
@@ -55,6 +58,7 @@ func validTestConfig() OIDCConfig {
 		IssuerURL:  "https://auth.example.com",
 		ClientID:   "test-client",
 		RoleARN:    "arn:aws:iam::123456789012:role/TestRole",
+		Region:     "eu-west-2",
 		Scopes:     []string{"openid", "email", "profile", "offline_access"},
 	}
 }
@@ -273,6 +277,23 @@ func TestOIDCProvider_GetCredentials_ReturnsCachedWhenValid(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "AKIA123", creds.AccessKeyID)
 	assert.Equal(t, 0, sts.callCount) // No STS call needed
+}
+
+func TestOIDCProvider_AssumeRoleUsesProfileRegion(t *testing.T) {
+	sts := &mockSTSClient{}
+	p := newTestProvider(t, sts)
+	cfg := validTestConfig()
+	session := &OIDCSession{
+		Config:   cfg,
+		Identity: "studio@example.com",
+		IDToken:  "token",
+	}
+
+	_, err := p.assumeRole(context.Background(), session)
+
+	require.NoError(t, err)
+	assert.Equal(t, "eu-west-2", sts.lastRegion)
+	assert.Equal(t, cfg.RoleARN, sts.lastRoleARN)
 }
 
 // --- Helper function tests ---

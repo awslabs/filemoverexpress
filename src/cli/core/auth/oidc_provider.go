@@ -39,6 +39,7 @@ type (
 		IssuerURL              string
 		ClientID               string
 		RoleARN                string
+		Region                 string
 		Scopes                 []string
 		PersistSession         bool
 		CustomCABundle         string
@@ -74,6 +75,7 @@ type (
 	STSClient interface {
 		AssumeRoleWithWebIdentity(
 			ctx context.Context,
+			region string,
 			roleARN string,
 			sessionName string,
 			webIdentityToken string,
@@ -579,7 +581,7 @@ func (p *OIDCProvider) assumeRole(ctx context.Context, session *OIDCSession) (*A
 
 	duration := session.Config.SessionDurationSeconds
 	creds, err := p.stsClient.AssumeRoleWithWebIdentity(
-		ctx, session.Config.RoleARN, sessionName, session.IDToken, duration,
+		ctx, session.Config.Region, session.Config.RoleARN, sessionName, session.IDToken, duration,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("AssumeRoleWithWebIdentity failed: %w", err)

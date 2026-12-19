@@ -3,6 +3,7 @@ package auth
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/service/sts"
@@ -21,12 +22,20 @@ func NewRealSTSClient() *RealSTSClient {
 //nolint:revive // argument-limit: interface method signature defined in oidc_provider.go
 func (*RealSTSClient) AssumeRoleWithWebIdentity(
 	ctx context.Context,
+	region string,
 	roleARN string,
 	sessionName string,
 	webIdentityToken string,
 	durationSeconds int32,
 ) (*AWSCredentials, error) {
-	cfg, err := config.LoadDefaultConfig(ctx)
+	if strings.TrimSpace(region) == "" {
+		return nil, fmt.Errorf("region is required for STS AssumeRoleWithWebIdentity")
+	}
+
+	loadOptions := []func(*config.LoadOptions) error{
+		config.WithRegion(region),
+	}
+	cfg, err := config.LoadDefaultConfig(ctx, loadOptions...)
 	if err != nil {
 		return nil, fmt.Errorf("load AWS config for STS: %w", err)
 	}

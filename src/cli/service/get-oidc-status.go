@@ -6,6 +6,7 @@ import (
 	"connectrpc.com/connect"
 
 	"github.com/awslabs/filemoverexpress/core/auth"
+	"github.com/awslabs/filemoverexpress/types/configtypes"
 	fmev1 "github.com/awslabs/filemoverexpress/types/pbtypes/fme/v1"
 )
 
@@ -35,10 +36,16 @@ func getOIDCConfigForProfile(profileName string) *auth.OIDCConfig {
 	if err != nil {
 		return nil
 	}
-	return &auth.OIDCConfig{
+	cfg := mapTransferProfileToOIDCConfig(tp)
+	return &cfg
+}
+
+func mapTransferProfileToOIDCConfig(tp configtypes.TransferProfile) auth.OIDCConfig {
+	return auth.OIDCConfig{
 		IssuerURL:              tp.OIDCConfig.IssuerURL,
 		ClientID:               tp.OIDCConfig.ClientID,
 		RoleARN:                tp.OIDCConfig.RoleARN,
+		Region:                 tp.Region,
 		Scopes:                 tp.OIDCConfig.Scopes,
 		PersistSession:         tp.OIDCConfig.PersistSession,
 		CustomCABundle:         tp.OIDCConfig.CustomCABundle,
